@@ -2,61 +2,80 @@ const express = require('express');
 const router = express.Router();
 const aiService = require('../services/ai.service');
 const logger = require('../utils/logger');
+const { validateTaskPayload, createRateLimiter } = require('../security');
 
-// POST /api/ai/task (Preserved existing endpoint)
+const aiRateLimit = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: Number.parseInt(process.env.AI_RATE_LIMIT_MAX || '20', 10),
+});
+
+router.use(aiRateLimit);
+
 router.post('/task', async (req, res) => {
-  const { task } = req.body;
+  const validation = validateTaskPayload(req.body);
+  if (!validation.valid) {
+    return res.status(400).json({ success: false, error: validation.error });
+  }
 
   try {
-    const result = await aiService.processTask(task);
+    const { task, history, mode } = validation.value;
+    const result = await aiService.processTask(task, null, { history, mode });
     return res.status(200).json(result);
   } catch (error) {
-    logger.error(`API Error on /task: ${error.message}`);
+    logger.error('API task processing failed.');
     return res.status(500).json({
       success: false,
-      error: error.message
+      error: 'Task processing failed. Please try again later.',
     });
   }
 });
 
-// Streaming endpoint supporting both GET and POST (for history payload)
 const handleTaskStream = async (req, res) => {
-  const task = req.method === 'POST' ? req.body.task : req.query.task;
-  const history = req.method === 'POST' 
-    ? (req.body.history || []) 
-    : (req.query.history ? JSON.parse(req.query.history) : []);
+  let payload;
 
-  const mode = req.method === 'POST' ? req.body.mode : req.query.mode;
-
-  if (!task || !task.trim()) {
-    return res.status(400).json({ success: false, error: 'Task is required.' });
+  if (req.method === 'POST') {
+    payload = req.body;
+  } else {
+    let history = [];
+    if (req.query.history !== undefined) {
+      try {
+        history = JSON.parse(req.query.history);
+      } catch {
+        return res.status(400).json({ success: false, error: 'History must be valid JSON.' });
+      }
+    }
+    payload = { task: req.query.task, history, mode: req.query.mode };
   }
 
-  // Set SSE headers
-  res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
+  const validation = validateTaskPayload(payload);
+  if (!validation.valid) {
+    return res.status(400).json({ success: false, error: validation.error });
+  }
+
+  const { task, history, mode } = validation.value;
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
   res.setHeader('Connection', 'keep-alive');
   res.flushHeaders?.();
 
-  const sendSSE = (payload) => {
-    res.write(`data: ${JSON.stringify(payload)}\n\n`);
+  const sendSSE = (eventData) => {
+    if (!res.writableEnded) res.write(`data: ${JSON.stringify(eventData)}\n\n`);
   };
 
   try {
-    await aiService.processTask(task.trim(), (eventData) => {
-      sendSSE(eventData);
-    }, { history, mode });
-    res.write(`event: done\ndata: {}\n\n`);
-    res.end();
+    await aiService.processTask(task, sendSSE, { history, mode });
+    if (!res.writableEnded) {
+      res.write('event: done\ndata: {}\n\n');
+      res.end();
+    }
   } catch (error) {
-    logger.error(`SSE Streaming error: ${error.message}`);
-    sendSSE({ event: 'pipeline_error', error: error.message });
-    res.end();
+    logger.error('SSE task processing failed.');
+    sendSSE({
+      event: 'pipeline_error',
+      error: 'Task processing failed. Please try again later.',
+    });
+    if (!res.writableEnded) res.end();
   }
-
-  req.on('close', () => {
-    logger.info('Client closed SSE connection.');
-  });
 };
 
 router.get('/task/stream', handleTaskStream);
