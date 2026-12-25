@@ -37,7 +37,7 @@ class OpenRouterProvider extends BaseProvider {
       logger.error('OpenRouter execution failed.');
       return { 
         success: false, 
-        error: error.message, 
+        error: 'OpenRouter request failed', 
         provider: this.name 
       };
     }
