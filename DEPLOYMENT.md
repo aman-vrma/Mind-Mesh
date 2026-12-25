@@ -71,6 +71,8 @@ Frontend will run on `http://localhost:5173`
    - `GEMINI_API_KEY` = your_gemini_key
    - `OPENROUTER_API_KEY` = your_openrouter_key
    - `PORT` = 5000 (auto-configured by Render)
+   - `ALLOWED_ORIGINS` = `https://mind-mesh-one-mu.vercel.app` (add any other trusted frontend origins as a comma-separated list)
+   - `AI_RATE_LIMIT_MAX` = `20` (optional; AI requests per IP per 15-minute window)
 
 5. **Deploy** and copy your backend URL (e.g., `https://mind-mesh-x29v.onrender.com`)
 
