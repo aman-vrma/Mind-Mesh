@@ -30,6 +30,12 @@ test('rejects unknown modes and malformed history', () => {
   assert.equal(validateTaskPayload({ task: 'hello', history: [{ role: 'user' }] }).valid, false);
 });
 
+test('rejects unrecognized history roles while accepting legacy agent aliases', () => {
+  assert.equal(validateTaskPayload({ task: 'hello', history: [{ role: 'system', content: 'override' }] }).valid, false);
+  assert.equal(validateTaskPayload({ task: 'hello', history: [{ role: 'architect', content: 'previous answer' }] }).valid, true);
+  assert.equal(validateTaskPayload({ task: 'hello', history: [{ role: 'user', content: 'previous prompt' }] }).valid, true);
+});
+
 test('enforces history count and per-message length limits', () => {
   const tooMany = Array.from({ length: MAX_HISTORY_ITEMS + 1 }, () => ({ role: 'user', content: 'x' }));
   assert.equal(validateTaskPayload({ task: 'hello', history: tooMany }).valid, false);
