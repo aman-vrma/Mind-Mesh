@@ -6,6 +6,9 @@ const logger = require('./utils/logger');
 
 const app = express();
 
+// Render sits behind one trusted reverse proxy; use the forwarded client IP for rate limits.
+app.set('trust proxy', 1);
+
 const allowedOrigins = new Set(
   (process.env.ALLOWED_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173')
     .split(',')
