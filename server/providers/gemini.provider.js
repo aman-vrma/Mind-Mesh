@@ -55,7 +55,7 @@ class GeminiProvider extends BaseProvider {
           await new Promise((res) => setTimeout(res, waitTime));
         } else if (attempt === retries) {
           logger.error('Gemini final execution attempt failed.');
-          return { success: false, error: error.message, provider: this.name };
+          return { success: false, error: 'Gemini request failed', provider: this.name };
         }
       }
     }
