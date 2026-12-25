@@ -436,7 +436,7 @@ class Orchestrator {
       return summary;
     } catch (error) {
       logger.error(`Dev Squad pipeline failed: ${error.message}`);
-      emit('pipeline_error', { error: error.message });
+      emit('pipeline_error', { error: 'The collaboration pipeline failed. Please try again.' });
       throw error;
     }
   }
@@ -544,7 +544,7 @@ class Orchestrator {
       return summary;
     } catch (error) {
       logger.error(`Research pipeline failed: ${error.message}`);
-      emit('pipeline_error', { error: error.message });
+      emit('pipeline_error', { error: 'The collaboration pipeline failed. Please try again.' });
       throw error;
     }
   }
