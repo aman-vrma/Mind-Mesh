@@ -68,6 +68,7 @@ function validateTaskPayload(payload = {}) {
 function createRateLimiter({
   windowMs = 15 * 60 * 1000,
   max = 20,
+  maxBuckets = 10_000,
   now = Date.now,
 } = {}) {
   const buckets = new Map();
@@ -79,6 +80,14 @@ function createRateLimiter({
     let bucket = buckets.get(key);
 
     if (!bucket || currentTime - bucket.startedAt >= windowMs) {
+      if (bucket) buckets.delete(key);
+      if (buckets.size >= maxBuckets) {
+        for (const [ip, entry] of buckets) {
+          if (currentTime - entry.startedAt >= windowMs) buckets.delete(ip);
+        }
+        // Bound memory if many distinct client IPs appear within one window.
+        if (buckets.size >= maxBuckets) buckets.delete(buckets.keys().next().value);
+      }
       bucket = { startedAt: currentTime, count: 0 };
       buckets.set(key, bucket);
     }
