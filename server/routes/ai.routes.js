@@ -78,7 +78,6 @@ const handleTaskStream = async (req, res) => {
   }
 };
 
-router.get('/task/stream', handleTaskStream);
 router.post('/task/stream', handleTaskStream);
 
 module.exports = router;
