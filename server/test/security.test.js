@@ -53,17 +53,21 @@ test('keeps only role and content from client history', () => {
   assert.deepEqual(result.value.history, [{ role: 'user', content: 'previous prompt' }]);
 });
 
-test('rate limiter keeps its client bucket map bounded', () => {
+test('rate limiter bounds client buckets by evicting the oldest entry', () => {
   const limiter = createRateLimiter({ windowMs: 10_000, max: 1, maxBuckets: 2, now: () => 1_000 });
   const makeResponse = () => ({
     setHeader() {},
     status(code) { this.statusCode = code; return this; },
     json(body) { this.body = body; return this; },
   });
-  for (const ip of ['192.0.2.1', '192.0.2.2', '192.0.2.3', '192.0.2.4']) {
-    limiter({ ip }, makeResponse(), () => {});
-  }
-  assert.equal(true, true);
+  let nextCalls = 0;
+  const next = () => { nextCalls += 1; };
+  limiter({ ip: '192.0.2.1' }, makeResponse(), next);
+  limiter({ ip: '192.0.2.2' }, makeResponse(), next);
+  limiter({ ip: '192.0.2.3' }, makeResponse(), next);
+  // The first IP was evicted to keep the map within its configured two buckets.
+  limiter({ ip: '192.0.2.1' }, makeResponse(), next);
+  assert.equal(nextCalls, 4);
 });
 
 test('rate limiter blocks excess requests and resets after the window', () => {
