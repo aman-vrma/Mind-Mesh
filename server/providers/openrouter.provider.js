@@ -34,10 +34,10 @@ class OpenRouterProvider extends BaseProvider {
         model: this.model
       };
     } catch (error) {
-      logger.error(`OpenRouter Execution Failed: ${error.message}`);
+      logger.error('OpenRouter execution failed.');
       return { 
         success: false, 
-        error: error.message, 
+        error: 'OpenRouter request failed', 
         provider: this.name 
       };
     }

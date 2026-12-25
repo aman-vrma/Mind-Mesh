@@ -28,7 +28,7 @@ class GeminiProvider extends BaseProvider {
           model: this.model
         };
       } catch (error) {
-        logger.warn(`Gemini Attempt ${attempt} failed: ${error.message}`);
+        logger.warn(`Gemini attempt ${attempt} failed.`);
 
         // Check if rate limited (429) or overloaded (503)
         const isRateLimit = error.message.includes('429') || error.message.includes('RESOURCE_EXHAUSTED');
@@ -37,7 +37,7 @@ class GeminiProvider extends BaseProvider {
         // If daily quota exceeded or long delay, fail fast so orchestrator fallback can respond immediately
         if (isRateLimit && (error.message.includes('Quota exceeded') || error.message.includes('GenerateRequestsPerDay'))) {
           logger.warn(`Gemini Quota Exceeded — failing fast to allow instant provider fallback.`);
-          return { success: false, error: error.message, provider: this.name };
+          return { success: false, error: 'Gemini quota exceeded', provider: this.name };
         }
 
         if ((isRateLimit || isServerBusy) && attempt < retries) {
@@ -47,15 +47,15 @@ class GeminiProvider extends BaseProvider {
             const delaySec = match ? parseFloat(match[1]) : 15;
             if (delaySec > 5) {
               logger.warn(`Gemini Rate Limit delay too long (${delaySec}s) — failing fast to allow instant provider fallback.`);
-              return { success: false, error: error.message, provider: this.name };
+              return { success: false, error: 'Gemini request failed', provider: this.name };
             }
             waitTime = Math.ceil(delaySec * 1000) + 500;
           }
           logger.info(`[Rate-Limit Protection] Waiting ${Math.round(waitTime / 1000)}s before retry attempt ${attempt + 1}...`);
           await new Promise((res) => setTimeout(res, waitTime));
         } else if (attempt === retries) {
-          logger.error(`Gemini Final Execution Failed: ${error.message}`);
-          return { success: false, error: error.message, provider: this.name };
+          logger.error('Gemini final execution attempt failed.');
+          return { success: false, error: 'Gemini request failed', provider: this.name };
         }
       }
     }

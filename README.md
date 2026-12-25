@@ -1,309 +1,229 @@
-# 🧠 **MindMesh**
+# MindMesh
 
-> **Where AI minds collaborate to produce better answers.**
+> Where AI minds collaborate to produce better answers.
 
-MindMesh is a multi-AI orchestration platform where multiple AI models collaborate in real time. One AI analyzes and proposes a solution, another AI reviews it, and the orchestration engine synthesizes the final response.
+MindMesh is a multi-AI collaboration platform. It orchestrates multiple AI models so one can analyze a task, another can review the proposal, and the system can synthesize a final response.
 
 [![Live Demo](https://img.shields.io/badge/Live-Demo-blue?style=for-the-badge)](https://mind-mesh-one-mu.vercel.app/)
-[![Backend API](https://img.shields.io/badge/Backend-API-green?style=for-the-badge)](https://mind-mesh-x29v.onrender.com/api/health)
+[![Backend Health](https://img.shields.io/badge/Backend-Health-green?style=for-the-badge)](https://mind-mesh-x29v.onrender.com/api/health)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![CI](https://github.com/aman-vrma/Mind-Mesh/actions/workflows/ci.yml/badge.svg)](https://github.com/aman-vrma/Mind-Mesh/actions/workflows/ci.yml)
 
----
+## Live project
 
-## ✨ Features
+- **Frontend:** https://mind-mesh-one-mu.vercel.app/
+- **Backend health:** https://mind-mesh-x29v.onrender.com/api/health
 
-- 🤖 **Multi-AI Collaboration** - AI 1 (Architect) + AI 2 (Reviewer) workflow
-- 🧠 **Intelligent Orchestration** - Convergence detection and multi-round refinement
-- ⚡ **Real-time SSE Streaming** - Live updates as AIs collaborate
-- 🔄 **Auto-Reconnection** - Smart retry logic with exponential backoff
-- 💬 **Live Dialogue Visualization** - See AI-to-AI conversation in real-time
-- 📊 **Collaboration Pipeline** - Visual progress tracking
-- 📝 **AI-Generated Consensus** - Synthesized final answer
-- 🕒 **Session History** - Persistent localStorage (last 20 sessions)
-- 📱 **Mobile Responsive** - Works beautifully on all devices
-- 🌐 **Cloud Deployment** - Production-ready on Vercel + Render
+The hosted frontend uses the hosted backend. AI requests require valid Gemini and OpenRouter API keys configured on the backend.
 
----
+## Features
 
-## 🏗️ Architecture
+- **Multi-AI collaboration:** Gemini architect and OpenRouter reviewer workflow.
+- **Orchestration:** task classification, team modes, multi-round refinement and convergence detection.
+- **Live progress:** Server-Sent Events (SSE) stream collaboration events to the UI.
+- **Reconnect handling:** frontend reconnect logic for interrupted streams.
+- **Dialogue visualization:** inspect the collaboration process as it happens.
+- **Session history:** recent sessions are stored locally in the browser (up to 20).
+- **Responsive UI:** React-based interface for desktop and mobile.
 
+## How it works
+
+```text
+User task
+   |
+MindMesh orchestration engine
+   |
+Gemini - initial analysis / proposal
+   |
+OpenRouter - review / convergence feedback
+   |
+Optional refinement rounds (up to 4)
+   |
+Gemini - final synthesis
+   |
+Final response
 ```
-User
-  ↓
-MindMesh Orchestrator
-  ↓
-AI 1 (Gemini) → Initial Analysis
-  ↓
-AI 2 (OpenRouter) → Review + Convergence Check
-  ↓
-[If CONTINUE] → AI 1 Revision → AI 2 Re-evaluate
-  ↓
-[Loop up to 4 rounds or until AGREE]
-  ↓
-AI 1 → Final Synthesis
-  ↓
-User
-```
 
----
+Team modes include `auto`, `dual_mind`, `dev_squad`, and `research_team`.
 
-## 🛠️ Tech Stack
+## Technology
 
-### Frontend
-- ⚛️ **React 19** - Modern UI library
-- ⚡ **Vite 8** - Lightning-fast build tool
-- 🎨 **Tailwind CSS 4** - Utility-first styling
-- 🎯 **Lucide React** - Beautiful icons
-- 📝 **React Markdown** - Rich text rendering
-- 🔌 **Server-Sent Events** - Real-time streaming
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, Vite 8, Tailwind CSS 4 |
+| Backend | Node.js, Express 5 |
+| Architect provider | Google Gemini via `@google/genai` |
+| Reviewer provider | OpenRouter via the OpenAI SDK |
+| Streaming | Server-Sent Events (SSE) |
+| Deployment | Vercel (frontend), Render (backend) |
 
-### Backend
-- 🟢 **Node.js** - JavaScript runtime
-- 🚂 **Express 5** - Web framework
-- 🤖 **Google Gemini** - AI Architect (via @google/genai)
-- 🌐 **OpenRouter** - AI Reviewer (via OpenAI SDK)
-- 🔄 **SSE Streaming** - Real-time event delivery
-- 📊 **Smart Orchestration** - Multi-round collaboration logic
+## Run locally
 
----
+### Requirements
 
-## 🚀 Quick Start
+- Node.js 22 recommended (CI uses Node.js 22).
+- npm.
+- A Google Gemini API key.
+- An OpenRouter API key.
 
-### Prerequisites
-- Node.js 18+
-- Google Gemini API key ([Get it here](https://aistudio.google.com/app/apikey))
-- OpenRouter API key ([Get it here](https://openrouter.ai/keys))
+### 1. Clone
 
-### 1. Clone Repository
 ```bash
 git clone https://github.com/aman-vrma/Mind-Mesh.git
 cd Mind-Mesh
 ```
 
-### 2. Setup Backend
+### 2. Configure and start the backend
+
 ```bash
 cd server
-npm install
+npm ci
+```
 
-# Create .env file
-cp ../.env.example .env
+Create a root `.env` file (or `server/.env`) with:
 
-# Add your API keys to .env
-# GEMINI_API_KEY=your_key_here
-# OPENROUTER_API_KEY=your_key_here
+```env
+PORT=5000
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.6-flash
+OPENROUTER_API_KEY=your_openrouter_api_key
+OPENROUTER_MODEL=openrouter/free
+ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+AI_RATE_LIMIT_MAX=20
+```
 
-# Start server
+Start the backend:
+
+```bash
 node server.js
 ```
 
-Server runs on `http://localhost:5000`
+The backend listens on `http://localhost:5000`.
 
-### 3. Setup Frontend
+### 3. Start the frontend
+
+In a second terminal:
+
 ```bash
 cd client
-npm install
-
-# Create environment file
-cp .env.example .env.local
-
-# .env.local content:
-# VITE_API_URL=http://localhost:5000
-
-# Start dev server
-npm run dev
+npm ci
 ```
 
-Frontend runs on `http://localhost:5173`
+Create `client/.env.local`:
 
----
-
-## 🌐 Live Demo
-
-**Frontend:** [mind-mesh-one-mu.vercel.app](https://mind-mesh-one-mu.vercel.app/)  
-**Backend API:** [mind-mesh-x29v.onrender.com](https://mind-mesh-x29v.onrender.com)
-
-Try asking: *"Design a secure authentication system"* or *"Explain quantum computing"*
-
----
-
-## 📁 Project Structure
-
-```
-MindMesh/
-├── client/                    # React Frontend
-│   ├── src/
-│   │   ├── components/       # UI Components
-│   │   │   ├── AIAgentCard.jsx
-│   │   │   ├── CollaborationTimeline.jsx
-│   │   │   ├── FinalConsensus.jsx
-│   │   │   ├── Header.jsx
-│   │   │   ├── MessageComposer.jsx
-│   │   │   ├── OrchestratorCore.jsx
-│   │   │   ├── Sidebar.jsx
-│   │   │   └── StatusIndicator.jsx
-│   │   ├── App.jsx           # Main App Component
-│   │   ├── main.jsx          # Entry Point
-│   │   └── index.css         # Global Styles
-│   ├── .env.example          # Environment Template
-│   └── package.json
-│
-├── server/                    # Node.js Backend
-│   ├── config/               # Configuration
-│   │   ├── constants.js
-│   │   └── env.js
-│   ├── orchestrator/         # AI Orchestration Logic
-│   │   ├── orchestrator.js
-│   │   ├── conversation.js
-│   │   └── prompts.js
-│   ├── providers/            # AI Provider Integrations
-│   │   ├── gemini.provider.js
-│   │   ├── openrouter.provider.js
-│   │   └── provider.interface.js
-│   ├── routes/               # API Routes
-│   │   └── ai.routes.js
-│   ├── services/             # Business Logic
-│   │   └── ai.service.js
-│   ├── utils/                # Utilities
-│   │   └── logger.js
-│   ├── server.js             # Entry Point
-│   └── package.json
-│
-├── .env.example              # Root Environment Template
-├── .gitignore
-├── DEPLOYMENT.md             # Deployment Guide
-└── README.md
-```
-
----
-
-## 🎯 How It Works
-
-1. **User submits a task** via the message composer
-2. **AI 1 (Gemini)** analyzes and creates initial proposal
-3. **AI 2 (OpenRouter)** reviews, finds gaps, suggests improvements
-4. **AI 1 revises** based on feedback (if needed)
-5. **Loop continues** until AI 2 signals `CONVERGENCE: AGREE` or max rounds (4) reached
-6. **Final synthesis** combines best of both perspectives
-7. **User receives** thoroughly vetted, refined answer
-
----
-
-## 🔑 Environment Variables
-
-### Backend (`.env`)
-```env
-GEMINI_API_KEY=your_gemini_key
-OPENROUTER_API_KEY=your_openrouter_key
-PORT=5000
-```
-
-### Frontend (`client/.env.local`)
 ```env
 VITE_API_URL=http://localhost:5000
 ```
 
-For production (Vercel), set `VITE_API_URL` to your Render backend URL.
+Then run:
 
----
-
-## 📚 API Documentation
-
-### Health Check
 ```bash
-GET /api/health
+npm run dev
 ```
-Response:
+
+Open http://localhost:5173.
+
+## Configuration
+
+### Backend environment variables
+
+| Variable | Required | Description |
+|---|---:|---|
+| `GEMINI_API_KEY` | Yes | Gemini provider API key. |
+| `OPENROUTER_API_KEY` | Yes | OpenRouter provider API key. |
+| `PORT` | No | Backend port; defaults to 5000. |
+| `GEMINI_MODEL` | No | Gemini model; defaults to `gemini-3.6-flash`. |
+| `OPENROUTER_MODEL` | No | OpenRouter model; defaults to `openrouter/free`. |
+| `ALLOWED_ORIGINS` | No | Comma-separated browser origins allowed by CORS. Defaults to local development origins and the hosted frontend. |
+| `AI_RATE_LIMIT_MAX` | No | AI requests per IP per 15-minute window; defaults to 20. |
+
+Never commit API keys or put provider keys in frontend environment variables. Keep secrets in local environment files or your hosting provider's secret settings.
+
+### Frontend environment variable
+
+| Variable | Description |
+|---|---|
+| `VITE_API_URL` | Backend base URL, e.g. `http://localhost:5000` locally or your Render URL in production. |
+
+## API
+
+### Health check
+
+`GET /api/health`
+
+Returns a basic backend health response.
+
+### Submit a task
+
+`POST /api/ai/task`
+
+Example request:
+
 ```json
 {
-  "status": "active",
-  "platform": "MindMesh Orchestration Engine"
+  "task": "Explain how a secure session system works",
+  "mode": "auto",
+  "history": []
 }
 ```
 
-### Stream Task (SSE)
+### Stream a task
+
+`POST /api/ai/task/stream`
+
+Uses the same JSON request body and returns Server-Sent Events. The frontend uses POST so prompts and conversation history are not placed in URL query strings.
+
+Supported modes: `auto`, `dual_mind`, `dev_squad`, `research_team`.
+
+Request limits currently include an 8,000-character task, up to 12 history messages, and bounded history content. AI routes are rate-limited per IP.
+
+## Tests and CI
+
+Run backend tests:
+
 ```bash
-GET /api/ai/task/stream?task=your_question_here
+cd server
+npm ci
+npm test
 ```
-Returns real-time Server-Sent Events with collaboration progress.
 
----
+Build the frontend:
 
-## 🐛 Troubleshooting
+```bash
+cd client
+npm ci
+npm run build
+```
 
-| Issue | Solution |
-|-------|----------|
-| Backend not connecting | Check API keys in `.env` and verify they're valid |
-| Frontend shows CORS error | Ensure backend URL is correct in `VITE_API_URL` |
-| "Connection lost" errors | Normal on free tiers - auto-retry will handle it |
-| Gemini rate limit (503) | Backend has built-in retry logic, wait ~15s |
-| Session history lost | Check localStorage is enabled in browser |
+GitHub Actions runs backend tests and the frontend production build for pull requests and relevant pushes.
 
----
+## Deployment
 
-## 🚢 Deployment
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for Vercel and Render configuration. In production, configure the backend's `ALLOWED_ORIGINS` to include the exact frontend origin and set the frontend's `VITE_API_URL` to the backend URL.
 
-See [DEPLOYMENT.md](./DEPLOYMENT.md) for detailed deployment instructions.
+## Security
 
-**Quick Deploy:**
-- Backend: Deploy to Render (Node.js)
-- Frontend: Deploy to Vercel (Vite)
-- Set environment variables in respective dashboards
+Please do not report vulnerabilities in public issues. Read [SECURITY.md](./SECURITY.md) for responsible disclosure guidance. Never include API keys, private prompts, or personal information in bug reports.
 
----
+## Contributing
 
-## 🤝 Contributing
+Contributions are welcome. Please read [CONTRIBUTING.md](./CONTRIBUTING.md), search existing issues first, and open a focused pull request. Bug reports and feature requests can use the repository's issue templates.
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+## Roadmap
 
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit changes (`git commit -m 'Add AmazingFeature'`)
-4. Push to branch (`git push origin feature/AmazingFeature`)
-5. Open Pull Request
+- Additional model providers.
+- Conversation export.
+- Multi-language support.
+- More collaboration modes and configurable AI personas.
+- Further reliability, observability and security improvements.
 
----
+## License
 
-## 📄 License
+MindMesh is released under the [MIT License](./LICENSE).
 
-This project is open source and available under the MIT License.
+## Maintainer
 
----
+**Aman Verma**  
+GitHub: [@aman-vrma](https://github.com/aman-vrma)
 
-## 🎯 Roadmap
-
-- [ ] Add more AI providers (Claude, GPT-4)
-- [ ] Implement user authentication
-- [ ] Add conversation export (PDF, Markdown)
-- [ ] Multi-language support
-- [ ] Advanced analytics dashboard
-- [ ] WebSocket for even faster streaming
-- [ ] AI debate mode (3+ agents)
-- [ ] Custom AI personas
-
----
-
-## 💡 Vision
-
-MindMesh explores a simple idea:
-
-> Instead of relying on one AI model, what happens when multiple AI systems think, critique, and improve each other's responses?
-
-MindMesh turns that collaboration into a visible, interactive experience.
-
----
-
-## 👨‍💻 Author
-
-**Aman Verma**
-
-- GitHub: [@aman-vrma](https://github.com/aman-vrma)
-- Project: [Mind-Mesh](https://github.com/aman-vrma/Mind-Mesh)
-
----
-
-## ⭐ Show Your Support
-
-Give a ⭐️ if this project helped you!
-
----
-
-Built with 😎 by Aman Verma
+If MindMesh is useful to you, consider starring the repository and sharing feedback through GitHub issues.

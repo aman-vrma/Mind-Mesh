@@ -132,7 +132,7 @@ class Orchestrator {
 
     let res = await primaryClient.generateResponse(systemPrompt, userPrompt);
     if (!res.success) {
-      logger.warn(`[Orchestrator] ${primaryName} failed: ${res.error}. Attempting ${fallbackName} failover...`);
+      logger.warn(`[Orchestrator] ${primaryName} failed. Attempting ${fallbackName} failover...`);
       res = await fallbackClient.generateResponse(systemPrompt, userPrompt);
     }
     if (!res.success) {
@@ -149,7 +149,7 @@ class Orchestrator {
     const teamMode = this.detectTeamMode(task, options.mode);
     const history = options.history || [];
 
-    logger.info(`MindMesh pipeline starting [team: ${teamMode}, depth: ${depth}, historyTurns: ${history.length}] -> "${task}"`);
+    logger.info(`MindMesh pipeline starting [team: ${teamMode}, depth: ${depth}, historyTurns: ${history.length}]`);
 
     const emit = (event, data = {}) => {
       if (typeof onProgress === 'function') {
@@ -163,7 +163,7 @@ class Orchestrator {
       }
     };
 
-    emit('intent_detected', { depth, task, teamMode });
+    emit('intent_detected', { depth, teamMode });
 
     if (teamMode === TEAM_MODES.DEV_SQUAD) {
       return await this.runDevSquadPipeline(task, emit, history);
@@ -302,8 +302,8 @@ class Orchestrator {
 
       return summary;
     } catch (error) {
-      logger.error(`Dual Mind pipeline failed: ${error.message}`);
-      emit('pipeline_error', { error: error.message });
+      logger.error('Dual Mind pipeline failed.');
+      emit('pipeline_error', { error: 'The collaboration pipeline failed. Please try again.' });
       throw error;
     }
   }
@@ -435,8 +435,8 @@ class Orchestrator {
 
       return summary;
     } catch (error) {
-      logger.error(`Dev Squad pipeline failed: ${error.message}`);
-      emit('pipeline_error', { error: error.message });
+      logger.error('Dev Squad pipeline failed.');
+      emit('pipeline_error', { error: 'The collaboration pipeline failed. Please try again.' });
       throw error;
     }
   }
@@ -543,8 +543,8 @@ class Orchestrator {
 
       return summary;
     } catch (error) {
-      logger.error(`Research pipeline failed: ${error.message}`);
-      emit('pipeline_error', { error: error.message });
+      logger.error('Research pipeline failed.');
+      emit('pipeline_error', { error: 'The collaboration pipeline failed. Please try again.' });
       throw error;
     }
   }
