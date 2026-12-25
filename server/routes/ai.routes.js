@@ -31,41 +31,32 @@ router.post('/task', async (req, res) => {
 });
 
 const handleTaskStream = async (req, res) => {
-  let payload;
-
-  if (req.method === 'POST') {
-    payload = req.body;
-  } else {
-    let history = [];
-    if (req.query.history !== undefined) {
-      try {
-        history = JSON.parse(req.query.history);
-      } catch {
-        return res.status(400).json({ success: false, error: 'History must be valid JSON.' });
-      }
-    }
-    payload = { task: req.query.task, history, mode: req.query.mode };
-  }
-
-  const validation = validateTaskPayload(payload);
+  const validation = validateTaskPayload(req.body);
   if (!validation.valid) {
     return res.status(400).json({ success: false, error: validation.error });
   }
 
   const { task, history, mode } = validation.value;
+  let clientDisconnected = false;
+  res.on('close', () => {
+    clientDisconnected = true;
+  });
+
   res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
   res.setHeader('Cache-Control', 'no-cache, no-transform');
   res.setHeader('Connection', 'keep-alive');
   res.flushHeaders?.();
 
   const sendSSE = (eventData) => {
-    if (!res.writableEnded) res.write(`data: ${JSON.stringify(eventData)}\n\n`);
+    if (!clientDisconnected && !res.destroyed && !res.writableEnded) {
+      res.write(`data: ${JSON.stringify(eventData)}\\n\\n`);
+    }
   };
 
   try {
     await aiService.processTask(task, sendSSE, { history, mode });
-    if (!res.writableEnded) {
-      res.write('event: done\ndata: {}\n\n');
+    if (!clientDisconnected && !res.destroyed && !res.writableEnded) {
+      res.write('event: done\\ndata: {}\\n\\n');
       res.end();
     }
   } catch (error) {
@@ -74,7 +65,7 @@ const handleTaskStream = async (req, res) => {
       event: 'pipeline_error',
       error: 'Task processing failed. Please try again later.',
     });
-    if (!res.writableEnded) res.end();
+    if (!clientDisconnected && !res.destroyed && !res.writableEnded) res.end();
   }
 };
 
