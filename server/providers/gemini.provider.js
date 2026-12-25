@@ -28,7 +28,7 @@ class GeminiProvider extends BaseProvider {
           model: this.model
         };
       } catch (error) {
-        logger.warn(`Gemini Attempt ${attempt} failed: ${error.message}`);
+        logger.warn(`Gemini attempt ${attempt} failed.`);
 
         // Check if rate limited (429) or overloaded (503)
         const isRateLimit = error.message.includes('429') || error.message.includes('RESOURCE_EXHAUSTED');
@@ -54,7 +54,7 @@ class GeminiProvider extends BaseProvider {
           logger.info(`[Rate-Limit Protection] Waiting ${Math.round(waitTime / 1000)}s before retry attempt ${attempt + 1}...`);
           await new Promise((res) => setTimeout(res, waitTime));
         } else if (attempt === retries) {
-          logger.error(`Gemini Final Execution Failed: ${error.message}`);
+          logger.error('Gemini final execution attempt failed.');
           return { success: false, error: error.message, provider: this.name };
         }
       }
