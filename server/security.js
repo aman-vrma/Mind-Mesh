@@ -9,6 +9,11 @@ const MAX_TASK_LENGTH = 8_000;
 const MAX_HISTORY_ITEMS = 12;
 const MAX_HISTORY_ITEM_LENGTH = 4_000;
 const MAX_HISTORY_TOTAL_LENGTH = 16_000;
+const ALLOWED_HISTORY_ROLES = new Set([
+  'user', 'aria', 'architect', 'gemini', 'nexus', 'reviewer', 'openrouter',
+  'cipher', 'coder', 'aegis', 'security', 'atlas', 'researcher',
+  'orion', 'critic', 'orchestrator', 'synthesizer',
+]);
 
 function validateTaskPayload(payload = {}) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
@@ -41,7 +46,7 @@ function validateTaskPayload(payload = {}) {
     if (!item || typeof item !== 'object' || Array.isArray(item)) {
       return { valid: false, error: 'Each history item must be an object.' };
     }
-    if (typeof item.role !== 'string' || !/^[a-z_-]{1,32}$/i.test(item.role)) {
+    if (typeof item.role !== 'string' || !ALLOWED_HISTORY_ROLES.has(item.role.toLowerCase())) {
       return { valid: false, error: 'Each history item must have a valid role.' };
     }
     if (typeof item.content !== 'string' || item.content.length > MAX_HISTORY_ITEM_LENGTH) {
@@ -111,6 +116,7 @@ module.exports = {
   MAX_HISTORY_ITEMS,
   MAX_HISTORY_ITEM_LENGTH,
   MAX_HISTORY_TOTAL_LENGTH,
+  ALLOWED_HISTORY_ROLES,
   validateTaskPayload,
   createRateLimiter,
 };
