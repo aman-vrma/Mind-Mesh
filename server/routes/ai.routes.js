@@ -49,14 +49,14 @@ const handleTaskStream = async (req, res) => {
 
   const sendSSE = (eventData) => {
     if (!clientDisconnected && !res.destroyed && !res.writableEnded) {
-      res.write(`data: ${JSON.stringify(eventData)}\\n\\n`);
+      res.write(`data: ${JSON.stringify(eventData)}\n\n`);
     }
   };
 
   try {
     await aiService.processTask(task, sendSSE, { history, mode });
     if (!clientDisconnected && !res.destroyed && !res.writableEnded) {
-      res.write('event: done\\ndata: {}\\n\\n');
+      res.write('event: done\ndata: {}\n\n');
       res.end();
     }
   } catch (error) {
