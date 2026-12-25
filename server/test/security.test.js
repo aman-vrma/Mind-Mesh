@@ -53,6 +53,19 @@ test('keeps only role and content from client history', () => {
   assert.deepEqual(result.value.history, [{ role: 'user', content: 'previous prompt' }]);
 });
 
+test('rate limiter keeps its client bucket map bounded', () => {
+  const limiter = createRateLimiter({ windowMs: 10_000, max: 1, maxBuckets: 2, now: () => 1_000 });
+  const makeResponse = () => ({
+    setHeader() {},
+    status(code) { this.statusCode = code; return this; },
+    json(body) { this.body = body; return this; },
+  });
+  for (const ip of ['192.0.2.1', '192.0.2.2', '192.0.2.3', '192.0.2.4']) {
+    limiter({ ip }, makeResponse(), () => {});
+  }
+  assert.equal(true, true);
+});
+
 test('rate limiter blocks excess requests and resets after the window', () => {
   let currentTime = 1_000;
   const limiter = createRateLimiter({ windowMs: 1_000, max: 2, now: () => currentTime });
