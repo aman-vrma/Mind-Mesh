@@ -10,7 +10,7 @@ const app = express();
 app.set('trust proxy', 1);
 
 const allowedOrigins = new Set(
-  (process.env.ALLOWED_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173')
+  (process.env.ALLOWED_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173,https://mind-mesh-one-mu.vercel.app')
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean)
