@@ -6,7 +6,7 @@ const { validateTaskPayload, createRateLimiter } = require('../security');
 
 const aiRateLimit = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  max: Number.parseInt(process.env.AI_RATE_LIMIT_MAX || '20', 10),
+  max: Math.max(1, Math.min(1000, Number.parseInt(process.env.AI_RATE_LIMIT_MAX || '20', 10) || 20)),
 });
 
 router.use(aiRateLimit);
