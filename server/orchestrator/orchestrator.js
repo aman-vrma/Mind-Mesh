@@ -302,7 +302,7 @@ class Orchestrator {
 
       return summary;
     } catch (error) {
-      logger.error(`Dual Mind pipeline failed: ${error.message}`);
+      logger.error('Dual Mind pipeline failed.');
       emit('pipeline_error', { error: 'The collaboration pipeline failed. Please try again.' });
       throw error;
     }
@@ -435,7 +435,7 @@ class Orchestrator {
 
       return summary;
     } catch (error) {
-      logger.error(`Dev Squad pipeline failed: ${error.message}`);
+      logger.error('Dev Squad pipeline failed.');
       emit('pipeline_error', { error: 'The collaboration pipeline failed. Please try again.' });
       throw error;
     }
@@ -543,7 +543,7 @@ class Orchestrator {
 
       return summary;
     } catch (error) {
-      logger.error(`Research pipeline failed: ${error.message}`);
+      logger.error('Research pipeline failed.');
       emit('pipeline_error', { error: 'The collaboration pipeline failed. Please try again.' });
       throw error;
     }
