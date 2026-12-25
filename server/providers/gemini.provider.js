@@ -37,7 +37,7 @@ class GeminiProvider extends BaseProvider {
         // If daily quota exceeded or long delay, fail fast so orchestrator fallback can respond immediately
         if (isRateLimit && (error.message.includes('Quota exceeded') || error.message.includes('GenerateRequestsPerDay'))) {
           logger.warn(`Gemini Quota Exceeded — failing fast to allow instant provider fallback.`);
-          return { success: false, error: error.message, provider: this.name };
+          return { success: false, error: 'Gemini quota exceeded', provider: this.name };
         }
 
         if ((isRateLimit || isServerBusy) && attempt < retries) {
@@ -47,7 +47,7 @@ class GeminiProvider extends BaseProvider {
             const delaySec = match ? parseFloat(match[1]) : 15;
             if (delaySec > 5) {
               logger.warn(`Gemini Rate Limit delay too long (${delaySec}s) — failing fast to allow instant provider fallback.`);
-              return { success: false, error: error.message, provider: this.name };
+              return { success: false, error: 'Gemini request failed', provider: this.name };
             }
             waitTime = Math.ceil(delaySec * 1000) + 500;
           }
