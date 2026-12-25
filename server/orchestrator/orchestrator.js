@@ -132,7 +132,7 @@ class Orchestrator {
 
     let res = await primaryClient.generateResponse(systemPrompt, userPrompt);
     if (!res.success) {
-      logger.warn(`[Orchestrator] ${primaryName} failed: ${res.error}. Attempting ${fallbackName} failover...`);
+      logger.warn(`[Orchestrator] ${primaryName} failed. Attempting ${fallbackName} failover...`);
       res = await fallbackClient.generateResponse(systemPrompt, userPrompt);
     }
     if (!res.success) {
@@ -303,7 +303,7 @@ class Orchestrator {
       return summary;
     } catch (error) {
       logger.error(`Dual Mind pipeline failed: ${error.message}`);
-      emit('pipeline_error', { error: error.message });
+      emit('pipeline_error', { error: 'The collaboration pipeline failed. Please try again.' });
       throw error;
     }
   }
